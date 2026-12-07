@@ -38,7 +38,7 @@
     <div class="container" id="mainContainer">
         <h1 id="appHeaderTitle">
             <span class="header-brand-title">⏱️ Cycle Time Studio</span>
-            <span class="app-version-badge" title="Application version">v1.1.0</span>
+            <span class="app-version-badge" title="Application version">v1.2.0</span>
             <span class="header-tagline">Video Study • Professional Workspace</span>
             <span class="header-actions">
                 <span id="headerVideoTag" class="header-video-badge" style="display: none;">
@@ -106,6 +106,31 @@
             <div class="form-group">
                 <label>2. ชื่อพนักงาน (Employee)</label>
                 <input type="text" id="employeeInput" value="Employee 1" placeholder="กรอกชื่อหรือรหัสพนักงาน...">
+            </div>
+
+            <div class="job-info-card">
+                <div class="job-info-heading">
+                    <strong>ข้อมูลสำหรับรายงาน Excel</strong>
+                    <span>ข้อมูลส่วนนี้จะแสดงในหัวตารางของแต่ละ Sheet</span>
+                </div>
+                <div class="job-info-grid">
+                    <div class="form-group">
+                        <label for="processNameInput">Process name</label>
+                        <input type="text" id="processNameInput" placeholder="ชื่อ Process">
+                    </div>
+                    <div class="form-group">
+                        <label for="modelInput">Model</label>
+                        <input type="text" id="modelInput" value="RG21" placeholder="ชื่อ Model">
+                    </div>
+                    <div class="form-group">
+                        <label for="partNameInput">Part name</label>
+                        <input type="text" id="partNameInput" placeholder="ชื่อ Part">
+                    </div>
+                    <div class="form-group">
+                        <label for="workerSequenceInput">ลำดับคนทำงาน</label>
+                        <input type="text" id="workerSequenceInput" inputmode="text" placeholder="เช่น 1/6 หรือ 2/6">
+                    </div>
+                </div>
             </div>
 
             <div class="form-group">

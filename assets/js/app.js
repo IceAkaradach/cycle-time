@@ -29,6 +29,10 @@ const state = {
 
 let employeeName = "Employee 1";
 let workStepName = "";
+let reportProcessName = "";
+let reportModelName = "RG21";
+let reportPartName = "";
+let reportWorkerSequence = "";
 const LOCAL_USER_STORAGE_KEY = 'cycleTime.localUserName';
 let currentUserName = '';
 
@@ -916,6 +920,10 @@ async function startWorkstudySession() {
     }
 
     employeeName = document.getElementById('employeeInput').value.trim() || "Employee 1";
+    reportProcessName = document.getElementById('processNameInput').value.trim();
+    reportModelName = document.getElementById('modelInput').value.trim() || "RG21";
+    reportPartName = document.getElementById('partNameInput').value.trim();
+    reportWorkerSequence = document.getElementById('workerSequenceInput').value.trim();
     const initialStep = document.getElementById('workStepInput').value.trim();
     workStepName = initialStep;
 
@@ -2372,8 +2380,10 @@ async function exportSessionToExcel() {
         const empName = state.recordedCycles.length > 0 ? state.recordedCycles[0].employee : (employeeName || "Employee 1");
         const reportAuthorName = getReportAuthorName();
         const vdoName = state.videoFile ? state.videoFile.name : "VDO Sewing";
-        const procName = vdoName.replace(/\.[^/.]+$/, "");
-        const modelName = "RG21";
+        const procName = reportProcessName || vdoName.replace(/\.[^/.]+$/, "");
+        const modelName = reportModelName || "RG21";
+        const partName = reportPartName;
+        const workerSequence = reportWorkerSequence;
         const safeName = (procName || "cycle_time").replace(/[^\wก-๙]/g, "_");
         const filename = `Time_Measurement_Sheet_${safeName}.xlsx`;
 
@@ -2392,6 +2402,8 @@ async function exportSessionToExcel() {
             const pyPayload = {
                 date: todayStr,
                 process: procName,
+                partName: partName,
+                workerSequence: workerSequence,
                 employee: empName,
                 reportedBy: reportAuthorName,
                 preparedBy: reportAuthorName,
@@ -2536,8 +2548,10 @@ async function exportSessionToExcel() {
 
                         // Fill Headers on sheet2
                         setDomCell(doc2, 'CB1', ':   ' + shortDateStr, true);
-                        setDomCell(doc2, 'A2', 'PROCESS NAME :   ' + procName, true);
-                        setDomCell(doc2, 'E1', 'MODEL : ' + modelName, true);
+                        setDomCell(doc2, 'D2', procName, true);
+                        setDomCell(doc2, 'E1', modelName, true);
+                        setDomCell(doc2, 'D3', partName, true);
+                        setDomCell(doc2, 'F2', workerSequence, true);
 
                         // Fill Steps
                         const colLetters = ['C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];
@@ -2996,9 +3010,9 @@ async function exportSessionToExcel() {
 
         // Add SWCT Sheet
         const swctRows = [
-            ["LINE :", "", "", "", `MODEL : ${modelName}`, "ลำดับคนทำงาน", "", "Standardized Work Combination Table\nตารางงานมาตรฐานผสม", "", "", "TAKT TIME", ":", "", "Sec./Pc.", "DATE", `: ${shortDateStr}`],
-            [`PROCESS NAME : ${procName}`, "", "", "", "", "", "", "", "", "", `CYCLE TIME (${plotLabel})`, parseFloat(totalTime.toFixed(2)), "", "Sec./Pc.", "REQUIRE", ":"],
-            ["PART NAME :", "", "", "", "", "", "", "", "", "", "", "", "", "", "", ""],
+            ["LINE :", "", "", "", modelName, "ลำดับคนทำงาน", "", "Standardized Work Combination Table\nตารางงานมาตรฐานผสม", "", "", "TAKT TIME", ":", "", "Sec./Pc.", "DATE", `: ${shortDateStr}`],
+            ["PROCESS NAME :", "", "", procName, "", workerSequence, "", "", "", "", `CYCLE TIME (${plotLabel})`, parseFloat(totalTime.toFixed(2)), "", "Sec./Pc.", "REQUIRE", ":"],
+            ["PART NAME :", "", "", partName, "", "", "", "", "", "", "", "", "", "", "", ""],
             ["No.", "SYMBOL", "รายละเอียดขั้นตอนการทำงาน", "", "", "หมายเลข", "เวลางาน", "", "", "ภาพแสดงงานรวม (วินาที)"],
             ["", "", "", "", "", "เครื่องจักร", "คน", "เครื่อง", "เดิน"]
         ];

@@ -54,6 +54,28 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(self._cell_text(output, "xl/worksheets/sheet4.xml", "P2"), "Operator One")
         self.assertEqual(self._cell_text(output, "xl/worksheets/sheet4.xml", "Y2"), "Report Owner")
 
+    def test_report_metadata_is_written_to_requested_cells(self):
+        output = generate_excel_from_template({
+            "process": "Assembly Line A",
+            "model": "MODEL-X",
+            "partName": "Front Panel",
+            "workerSequence": "2/6",
+            "steps": [{"name": "A", "runs": [10.0]}],
+        })
+        expected = {
+            ("xl/worksheets/sheet1.xml", "B2"): "Assembly Line A",
+            ("xl/worksheets/sheet1.xml", "B3"): "MODEL-X",
+            ("xl/worksheets/sheet2.xml", "D2"): "Assembly Line A",
+            ("xl/worksheets/sheet2.xml", "E1"): "MODEL-X",
+            ("xl/worksheets/sheet2.xml", "D3"): "Front Panel",
+            ("xl/worksheets/sheet2.xml", "F2"): "2/6",
+            ("xl/worksheets/sheet4.xml", "J2"): "Assembly Line A",
+            ("xl/worksheets/sheet4.xml", "H2"): "MODEL-X",
+        }
+        for (sheet, cell), value in expected.items():
+            with self.subTest(sheet=sheet, cell=cell):
+                self.assertEqual(self._cell_text(output, sheet, cell), value)
+
     def test_best_round_ignores_incomplete_rounds(self):
         payload = {
             "swctPlotMode": "best_round",

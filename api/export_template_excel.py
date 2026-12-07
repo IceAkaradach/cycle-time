@@ -80,6 +80,8 @@ def generate_excel_from_template(req, template_path=None):
 
     date_val = req.get('date', '')
     process_val = req.get('process', '')
+    part_name_val = req.get('partName', '')
+    worker_sequence_val = req.get('workerSequence', '')
     emp_val = req.get('employee', '')
     reported_by_val = req.get('reportedBy') or emp_val
     prepared_by_val = req.get('preparedBy') or reported_by_val
@@ -116,12 +118,14 @@ def generate_excel_from_template(req, template_path=None):
         set_cell_dom(tree2, 'CB1', f":   {short_date}", is_str=True)
     if process_val:
         set_cell_dom(tree1, 'B2', process_val, is_str=True)
-        set_cell_dom(tree2, 'A2', f"PROCESS NAME :   {process_val}", is_str=True)
+        set_cell_dom(tree2, 'D2', process_val, is_str=True)
     if reported_by_val:
         set_cell_dom(tree1, 'M2', reported_by_val, is_str=True)
     if model_val:
         set_cell_dom(tree1, 'B3', model_val, is_str=True)
-        set_cell_dom(tree2, 'E1', f"MODEL : {model_val}", is_str=True)
+        set_cell_dom(tree2, 'E1', model_val, is_str=True)
+    set_cell_dom(tree2, 'D3', part_name_val, is_str=True)
+    set_cell_dom(tree2, 'F2', worker_sequence_val, is_str=True)
 
     swct_plot_mode = req.get('swctPlotMode', 'min')
 
