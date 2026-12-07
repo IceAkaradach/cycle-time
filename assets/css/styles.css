@@ -1302,6 +1302,19 @@ h1::after {
     gap: 8px;
 }
 
+.app-version-badge {
+    flex-shrink: 0;
+    padding: 3px 8px;
+    border: 1px solid #bfdbfe;
+    border-radius: 9999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+}
+
 .header-tagline {
     color: #64748b;
     font-size: 13px;
