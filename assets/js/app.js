@@ -2552,6 +2552,24 @@ async function exportSessionToExcel() {
                         setDomCell(doc2, 'E1', modelName, true);
                         setDomCell(doc2, 'D3', partName, true);
                         setDomCell(doc2, 'F2', workerSequence, true);
+                        setDomCell(doc2, 'BU58', reportAuthorName, true);
+
+                        // Remove the diagonal line that crosses values such as 1/6.
+                        if (zip.file('xl/styles.xml')) {
+                            const stylesStr = await zip.file('xl/styles.xml').async('string');
+                            const stylesDoc = parser.parseFromString(stylesStr, 'application/xml');
+                            const workerCell = Array.from(doc2.getElementsByTagName('c'))
+                                .find(cell => cell.getAttribute('r') === 'F2');
+                            const cellXfs = stylesDoc.getElementsByTagName('cellXfs')[0];
+                            const styleIndex = workerCell ? Number(workerCell.getAttribute('s')) : -1;
+                            if (cellXfs && Number.isInteger(styleIndex) && styleIndex >= 0) {
+                                const styleNodes = cellXfs.getElementsByTagName('xf');
+                                if (styleNodes[styleIndex]) {
+                                    styleNodes[styleIndex].setAttribute('borderId', '12');
+                                    zip.file('xl/styles.xml', new XMLSerializer().serializeToString(stylesDoc));
+                                }
+                            }
+                        }
 
                         // Fill Steps
                         const colLetters = ['C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L'];

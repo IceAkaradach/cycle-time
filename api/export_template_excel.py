@@ -126,6 +126,21 @@ def generate_excel_from_template(req, template_path=None):
         set_cell_dom(tree2, 'E1', model_val, is_str=True)
     set_cell_dom(tree2, 'D3', part_name_val, is_str=True)
     set_cell_dom(tree2, 'F2', worker_sequence_val, is_str=True)
+    set_cell_dom(tree2, 'BU58', reported_by_val, is_str=True)
+
+    # F2:G3 is the worker-order box. The original template used a diagonal
+    # border which crossed values such as 1/6, so switch this unique cell style
+    # to the equivalent four-sided border without the diagonal line.
+    if 'xl/styles.xml' in files:
+        styles_tree = ET.fromstring(files['xl/styles.xml'])
+        styles_ns = {'': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
+        worker_cell = next((c for c in tree2.findall('.//c', ns) if c.attrib.get('r') == 'F2'), None)
+        cell_xfs = styles_tree.find('cellXfs', styles_ns)
+        if worker_cell is not None and cell_xfs is not None:
+            style_index = int(worker_cell.attrib.get('s', '-1'))
+            if 0 <= style_index < len(cell_xfs):
+                cell_xfs[style_index].attrib['borderId'] = '12'
+                files['xl/styles.xml'] = ET.tostring(styles_tree, encoding='utf-8', xml_declaration=True)
 
     swct_plot_mode = req.get('swctPlotMode', 'min')
 

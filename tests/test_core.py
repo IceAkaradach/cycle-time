@@ -53,6 +53,7 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(self._cell_text(output, "xl/worksheets/sheet1.xml", "M2"), "Report Owner")
         self.assertEqual(self._cell_text(output, "xl/worksheets/sheet4.xml", "P2"), "Operator One")
         self.assertEqual(self._cell_text(output, "xl/worksheets/sheet4.xml", "Y2"), "Report Owner")
+        self.assertEqual(self._cell_text(output, "xl/worksheets/sheet2.xml", "BU58"), "Report Owner")
 
     def test_report_metadata_is_written_to_requested_cells(self):
         output = generate_excel_from_template({
@@ -75,6 +76,12 @@ class ExportTests(unittest.TestCase):
         for (sheet, cell), value in expected.items():
             with self.subTest(sheet=sheet, cell=cell):
                 self.assertEqual(self._cell_text(output, sheet, cell), value)
+
+        with zipfile.ZipFile(io.BytesIO(output)) as archive:
+            styles = ET.fromstring(archive.read("xl/styles.xml"))
+        ns = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+        cell_xfs = styles.find("x:cellXfs", ns)
+        self.assertEqual(cell_xfs[310].attrib.get("borderId"), "12")
 
     def test_best_round_ignores_incomplete_rounds(self):
         payload = {
