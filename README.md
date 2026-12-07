@@ -72,6 +72,9 @@ python3 app_server.py
 
 ```text
 ├── index.html                   # หน้าเว็บแอปพลิเคชันหลัก (Single Page Application)
+├── assets/
+│   ├── css/styles.css           # Design system, layout และ component styles
+│   └── js/app.js                # State และ application logic ฝั่งเบราว์เซอร์
 ├── time_template_b64.js         # Base64 Template สำหรับ Offline In-Browser Excel Export
 ├── Time.xlsx                    # ไฟล์แม่แบบมาตรฐาน SWCT (Excel Template)
 ├── app_server.py                # Local Python Server
