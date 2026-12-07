@@ -9,6 +9,17 @@ from app_server import run_motion_tracking
 
 
 class ExportTests(unittest.TestCase):
+    @staticmethod
+    def _cell_text(workbook_bytes, sheet_name, cell_ref):
+        with zipfile.ZipFile(io.BytesIO(workbook_bytes)) as archive:
+            root = ET.fromstring(archive.read(sheet_name))
+        ns = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+        cell = root.find(f".//x:c[@r='{cell_ref}']", ns)
+        if cell is None:
+            return None
+        inline_text = cell.find("x:is/x:t", ns)
+        return inline_text.text if inline_text is not None else cell.findtext("x:v", namespaces=ns)
+
     def test_generated_workbook_is_valid_zip(self):
         payload = {
             "date": "2026-11-23",
@@ -31,6 +42,17 @@ class ExportTests(unittest.TestCase):
         payload = {"steps": [{"name": str(i), "runs": [1]} for i in range(18)]}
         with self.assertRaisesRegex(ValueError, "17"):
             generate_excel_from_template(payload)
+
+    def test_report_author_is_separate_from_operator(self):
+        output = generate_excel_from_template({
+            "employee": "Operator One",
+            "reportedBy": "Report Owner",
+            "preparedBy": "Report Owner",
+            "steps": [{"name": "A", "runs": [10.0]}],
+        })
+        self.assertEqual(self._cell_text(output, "xl/worksheets/sheet1.xml", "M2"), "Report Owner")
+        self.assertEqual(self._cell_text(output, "xl/worksheets/sheet4.xml", "P2"), "Operator One")
+        self.assertEqual(self._cell_text(output, "xl/worksheets/sheet4.xml", "Y2"), "Report Owner")
 
     def test_best_round_ignores_incomplete_rounds(self):
         payload = {

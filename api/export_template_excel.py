@@ -81,6 +81,8 @@ def generate_excel_from_template(req, template_path=None):
     date_val = req.get('date', '')
     process_val = req.get('process', '')
     emp_val = req.get('employee', '')
+    reported_by_val = req.get('reportedBy') or emp_val
+    prepared_by_val = req.get('preparedBy') or reported_by_val
     model_val = req.get('model', 'RG21')
     steps = req.get('steps', [])
     if not isinstance(steps, list):
@@ -115,8 +117,8 @@ def generate_excel_from_template(req, template_path=None):
     if process_val:
         set_cell_dom(tree1, 'B2', process_val, is_str=True)
         set_cell_dom(tree2, 'A2', f"PROCESS NAME :   {process_val}", is_str=True)
-    if emp_val:
-        set_cell_dom(tree1, 'M2', emp_val, is_str=True)
+    if reported_by_val:
+        set_cell_dom(tree1, 'M2', reported_by_val, is_str=True)
     if model_val:
         set_cell_dom(tree1, 'B3', model_val, is_str=True)
         set_cell_dom(tree2, 'E1', f"MODEL : {model_val}", is_str=True)
@@ -416,6 +418,7 @@ def generate_excel_from_template(req, template_path=None):
         set_cell_dom(tree4, 'P2', emp_val, is_str=True)
         set_cell_dom(tree4, 'V2', date_val, is_str=True)
         set_cell_dom(tree4, 'H2', model_val, is_str=True)
+        set_cell_dom(tree4, 'Y2', prepared_by_val, is_str=True)
 
         for s_idx, s in enumerate(steps):
             y_row = 5 + s_idx

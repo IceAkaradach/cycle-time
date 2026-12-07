@@ -1325,8 +1325,16 @@ h1::after {
     white-space: nowrap;
 }
 
-.header-video-badge {
+.header-actions {
     margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.header-video-badge {
+    margin-left: 0;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -1340,6 +1348,152 @@ h1::after {
     max-width: 400px;
     box-shadow: 0 1px 3px rgba(37, 99, 235, 0.08);
     transition: all 0.2s ease;
+}
+
+.header-user-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 6px 10px;
+    border: 1px solid #d7e0ec;
+    border-radius: 9999px;
+    background: #ffffff;
+    color: #334155;
+    font: 600 13px/1.2 var(--font-display);
+    cursor: pointer;
+    transition: border-color .2s ease, background-color .2s ease, color .2s ease;
+}
+
+.header-user-button:hover {
+    border-color: #93c5fd;
+    background: #eff6ff;
+    color: #1d4ed8;
+}
+
+#currentUserNameText {
+    max-width: 190px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.header-user-change {
+    padding-left: 7px;
+    border-left: 1px solid #d7e0ec;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.local-login-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(15, 23, 42, .46);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.local-login-screen.is-visible { display: flex; }
+body.login-open { overflow: hidden; }
+
+.local-login-card {
+    width: min(440px, 100%);
+    padding: 34px;
+    border: 1px solid #dce4ef;
+    border-radius: 22px;
+    background: #ffffff;
+    color: #172033;
+    box-shadow: 0 28px 80px rgba(15, 23, 42, .24);
+}
+
+.local-login-logo {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    margin-bottom: 18px;
+    border-radius: 15px;
+    background: #eff6ff;
+    font-size: 27px;
+}
+
+.local-login-kicker {
+    margin-bottom: 5px;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.local-login-card h2 {
+    margin: 0 0 10px;
+    color: #0f172a;
+    font-size: 28px;
+    line-height: 1.2;
+}
+
+.local-login-card p {
+    margin: 0 0 22px;
+    color: #52627a;
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.local-login-card label {
+    display: block;
+    margin-bottom: 8px;
+    color: #334155;
+    font-size: 14px;
+}
+
+.local-login-card input[type="text"] {
+    width: 100%;
+    height: 50px;
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    font-size: 16px;
+}
+
+.local-login-card input[type="text"]:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .12) !important;
+}
+
+.local-login-error {
+    min-height: 21px;
+    padding-top: 5px;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.local-login-submit {
+    width: 100%;
+    height: 50px;
+    margin-top: 4px;
+    border: 0;
+    border-radius: 11px;
+    background: #2563eb;
+    color: #ffffff;
+    font: 700 16px var(--font-display);
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(37, 99, 235, .22);
+}
+
+.local-login-submit:hover { background: #1d4ed8; }
+.local-login-card small {
+    display: block;
+    margin-top: 15px;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
 }
 
 .header-video-badge:hover {
@@ -1468,6 +1622,9 @@ h1::after {
 @media (max-width: 768px) {
     .header-tagline { display: none; }
     .header-video-badge { max-width: 180px; font-size: 11px; padding: 4px 8px; }
+    .header-user-change { display: none; }
+    #currentUserNameText { max-width: 100px; }
+    .local-login-card { padding: 26px 22px; }
 }
 
 .setup-screen {

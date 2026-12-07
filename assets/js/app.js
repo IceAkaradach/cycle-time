@@ -29,6 +29,77 @@ const state = {
 
 let employeeName = "Employee 1";
 let workStepName = "";
+const LOCAL_USER_STORAGE_KEY = 'cycleTime.localUserName';
+let currentUserName = '';
+
+function normalizeLocalUserName(value) {
+    return String(value || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+}
+
+function readStoredLocalUserName() {
+    try {
+        return normalizeLocalUserName(window.localStorage.getItem(LOCAL_USER_STORAGE_KEY));
+    } catch (_) {
+        return '';
+    }
+}
+
+function showLocalLogin(prefill = '') {
+    const screen = document.getElementById('localLoginScreen');
+    const input = document.getElementById('localUserNameInput');
+    const error = document.getElementById('localUserError');
+    if (!screen || !input) return;
+    input.value = normalizeLocalUserName(prefill);
+    if (error) error.textContent = '';
+    screen.classList.add('is-visible');
+    document.body.classList.add('login-open');
+    window.setTimeout(() => {
+        input.focus();
+        if (input.value) input.select();
+    }, 0);
+}
+
+function applyLocalUser(name) {
+    currentUserName = normalizeLocalUserName(name);
+    if (!currentUserName) return false;
+    try {
+        window.localStorage.setItem(LOCAL_USER_STORAGE_KEY, currentUserName);
+    } catch (_) {}
+    const nameText = document.getElementById('currentUserNameText');
+    const screen = document.getElementById('localLoginScreen');
+    if (nameText) nameText.textContent = currentUserName;
+    if (screen) screen.classList.remove('is-visible');
+    document.body.classList.remove('login-open');
+    return true;
+}
+
+function saveLocalUser(event) {
+    if (event) event.preventDefault();
+    const input = document.getElementById('localUserNameInput');
+    const error = document.getElementById('localUserError');
+    const name = normalizeLocalUserName(input ? input.value : '');
+    if (!name) {
+        if (error) error.textContent = 'กรุณากรอกชื่อผู้ใช้งาน';
+        if (input) input.focus();
+        return false;
+    }
+    applyLocalUser(name);
+    return false;
+}
+
+function switchLocalUser() {
+    showLocalLogin(currentUserName || readStoredLocalUserName());
+}
+
+function getReportAuthorName() {
+    return currentUserName || readStoredLocalUserName();
+}
+
+function initializeLocalUser() {
+    const storedName = readStoredLocalUserName();
+    if (storedName) applyLocalUser(storedName);
+    else showLocalLogin();
+}
 
 // ฟังก์ชันช่วยแสดงชื่อขั้นตอนพร้อมลำดับ เช่น "1. หยิบชิ้นงานที่1"
 function getStepDisplayLabel(stepName) {
@@ -56,6 +127,8 @@ const cycleListContainer = document.getElementById('cycleListContainer');
 const cycleBadgeCount = document.getElementById('cycleBadgeCount');
 const btnPlayPause = document.getElementById('btnPlayPause');
 const btnAction = document.getElementById('btnAction');
+
+initializeLocalUser();
 
 // ==========================================
 // TEMPLATE-BASED MASTER CYCLE ENGINE STATE
@@ -2297,6 +2370,7 @@ async function exportSessionToExcel() {
         const parts = todayStr.split('-');
         const shortDateStr = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0].slice(2)}` : todayStr;
         const empName = state.recordedCycles.length > 0 ? state.recordedCycles[0].employee : (employeeName || "Employee 1");
+        const reportAuthorName = getReportAuthorName();
         const vdoName = state.videoFile ? state.videoFile.name : "VDO Sewing";
         const procName = vdoName.replace(/\.[^/.]+$/, "");
         const modelName = "RG21";
@@ -2319,6 +2393,8 @@ async function exportSessionToExcel() {
                 date: todayStr,
                 process: procName,
                 employee: empName,
+                reportedBy: reportAuthorName,
+                preparedBy: reportAuthorName,
                 model: modelName,
                 swctPlotMode: mode,
                 steps: orderedSteps.map((step, sIdx) => {
@@ -2455,7 +2531,7 @@ async function exportSessionToExcel() {
                         // Fill Headers on sheet1
                         setDomCell(doc1, 'B1', todayStr, true);
                         setDomCell(doc1, 'B2', procName, true);
-                        setDomCell(doc1, 'M2', empName, true);
+                        setDomCell(doc1, 'M2', reportAuthorName, true);
                         setDomCell(doc1, 'B3', modelName, true);
 
                         // Fill Headers on sheet2
@@ -2720,6 +2796,7 @@ async function exportSessionToExcel() {
                             setDomCell(doc4, 'P2', empName, true);
                             setDomCell(doc4, 'V2', shortDateStr, true);
                             setDomCell(doc4, 'H2', modelName, true);
+                            setDomCell(doc4, 'Y2', reportAuthorName, true);
 
                             const stepPlotVals = [];
                             orderedSteps.forEach((step, sIdx) => {
@@ -2848,7 +2925,7 @@ async function exportSessionToExcel() {
         const r2 = new Array(15).fill("");
         r2[0] = "Process";
         r2[1] = procName;
-        r2[12] = empName;
+        r2[12] = reportAuthorName;
         sheetRows.push(r2);
 
         const r3 = new Array(15).fill("");
@@ -2955,7 +3032,7 @@ async function exportSessionToExcel() {
         // Add YAMA Sheet to SheetJS export
         const yamaRows = [
             ["YAMAZUMI CHART", "", "", "", "", "", "", "LINE", "", "PROCESS", "", "", "", "", "", "MAN", "", "", "BEFORE KAIZEN", "", "", "DATE", "", "", "PREPARED"],
-            ["", "", "", "", "", "", "", modelName, "", procName, "", "", "", "", "", empName, "", "", "AFTER", "", "", shortDateStr],
+            ["", "", "", "", "", "", "", modelName, "", procName, "", "", "", "", "", empName, "", "", "AFTER", "", "", shortDateStr, "", "", reportAuthorName],
             [],
             ["NO", "", "ELEMENT", "", "", "", "", "TIME (sec.)", "", "", "", "", "", "", "", "", "", "", "", "", "FIND OUT PROBLEM"],
             ["CYCLE TIME"]
