@@ -83,6 +83,15 @@ class ExportTests(unittest.TestCase):
         cell_xfs = styles.find("x:cellXfs", ns)
         self.assertEqual(cell_xfs[310].attrib.get("borderId"), "12")
 
+    def test_blank_model_clears_template_default(self):
+        output = generate_excel_from_template({
+            "model": "",
+            "steps": [{"name": "A", "runs": [1.0]}],
+        })
+        self.assertIn(self._cell_text(output, "xl/worksheets/sheet1.xml", "B3"), (None, ""))
+        self.assertIn(self._cell_text(output, "xl/worksheets/sheet2.xml", "E1"), (None, ""))
+        self.assertIn(self._cell_text(output, "xl/worksheets/sheet4.xml", "H2"), (None, ""))
+
     def test_best_round_ignores_incomplete_rounds(self):
         payload = {
             "swctPlotMode": "best_round",

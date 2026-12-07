@@ -85,7 +85,7 @@ def generate_excel_from_template(req, template_path=None):
     emp_val = req.get('employee', '')
     reported_by_val = req.get('reportedBy') or emp_val
     prepared_by_val = req.get('preparedBy') or reported_by_val
-    model_val = req.get('model', 'RG21')
+    model_val = req.get('model', '')
     steps = req.get('steps', [])
     if not isinstance(steps, list):
         raise ValueError("steps must be an array")
@@ -121,9 +121,8 @@ def generate_excel_from_template(req, template_path=None):
         set_cell_dom(tree2, 'D2', process_val, is_str=True)
     if reported_by_val:
         set_cell_dom(tree1, 'M2', reported_by_val, is_str=True)
-    if model_val:
-        set_cell_dom(tree1, 'B3', model_val, is_str=True)
-        set_cell_dom(tree2, 'E1', model_val, is_str=True)
+    set_cell_dom(tree1, 'B3', model_val, is_str=True)
+    set_cell_dom(tree2, 'E1', model_val, is_str=True)
     set_cell_dom(tree2, 'D3', part_name_val, is_str=True)
     set_cell_dom(tree2, 'F2', worker_sequence_val, is_str=True)
     set_cell_dom(tree2, 'BU58', reported_by_val, is_str=True)

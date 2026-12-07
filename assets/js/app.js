@@ -30,7 +30,7 @@ const state = {
 let employeeName = "Employee 1";
 let workStepName = "";
 let reportProcessName = "";
-let reportModelName = "RG21";
+let reportModelName = "";
 let reportPartName = "";
 let reportWorkerSequence = "";
 const LOCAL_USER_STORAGE_KEY = 'cycleTime.localUserName';
@@ -921,7 +921,7 @@ async function startWorkstudySession() {
 
     employeeName = document.getElementById('employeeInput').value.trim() || "Employee 1";
     reportProcessName = document.getElementById('processNameInput').value.trim();
-    reportModelName = document.getElementById('modelInput').value.trim() || "RG21";
+    reportModelName = document.getElementById('modelInput').value.trim();
     reportPartName = document.getElementById('partNameInput').value.trim();
     reportWorkerSequence = document.getElementById('workerSequenceInput').value.trim();
     const initialStep = document.getElementById('workStepInput').value.trim();
@@ -2381,7 +2381,7 @@ async function exportSessionToExcel() {
         const reportAuthorName = getReportAuthorName();
         const vdoName = state.videoFile ? state.videoFile.name : "VDO Sewing";
         const procName = reportProcessName || vdoName.replace(/\.[^/.]+$/, "");
-        const modelName = reportModelName || "RG21";
+        const modelName = reportModelName;
         const partName = reportPartName;
         const workerSequence = reportWorkerSequence;
         const safeName = (procName || "cycle_time").replace(/[^\wก-๙]/g, "_");
